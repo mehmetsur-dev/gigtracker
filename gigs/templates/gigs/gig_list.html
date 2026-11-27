@@ -1,0 +1,23 @@
+{% extends "gigs/base.html" %}
+
+{% block content %}
+<h2 class="mb-3">My Gigs</h2>
+
+{% for gig in gigs %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <h5 class="card-title">
+                <a href="{% url 'gig-detail' gig.pk %}">{{ gig.title }}</a>
+            </h5>
+            <p class="card-text mb-0">
+                Client: {{ gig.client }} |
+                ${{ gig.price }} |
+                {{ gig.get_status_display }} |
+                {% if gig.is_paid %}Paid{% else %}Unpaid{% endif %}
+            </p>
+        </div>
+    </div>
+{% empty %}
+    <p>No gigs yet.</p>
+{% endfor %}
+{% endblock %}
