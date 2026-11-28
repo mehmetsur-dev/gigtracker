@@ -1,0 +1,15 @@
+{% extends "gigs/base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h2 class="mb-3">Delete Gig</h2>
+        <p>Are you sure you want to delete <strong>{{ object.title }}</strong>? This can't be undone.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Yes, delete</button>
+            <a class="btn btn-outline-secondary" href="{% url 'gig-detail' object.pk %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

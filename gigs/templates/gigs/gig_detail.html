@@ -3,17 +3,18 @@
 {% block content %}
 <div class="card">
     <div class="card-body">
-        <h3>{{ object.title }}</h3>
+        <h2 class="card-title">{{ object.title }}</h2>
         <p class="text-muted">Client: {{ object.client }}</p>
-        <p>{{ object.description|default:"No description." }}</p>
-        <ul class="list-unstyled">
-            <li><strong>Price:</strong> ${{ object.price }}</li>
-            <li><strong>Status:</strong> {{ object.get_status_display }}</li>
-            <li><strong>Deadline:</strong> {{ object.deadline|default:"None" }}</li>
-            <li><strong>Paid:</strong> {% if object.is_paid %}Yes{% else %}No{% endif %}</li>
-            <li><strong>Created:</strong> {{ object.date_created|date:"M d, Y" }}</li>
-        </ul>
-        <a href="{% url 'gig-list' %}" class="btn btn-secondary">Back</a>
+        <p>{{ object.description }}</p>
+        <p>
+            <strong>Price:</strong> ${{ object.price }}<br>
+            <strong>Status:</strong> {{ object.get_status_display }}<br>
+            <strong>Deadline:</strong> {{ object.deadline }}<br>
+            <strong>Payment:</strong> {% if object.is_paid %}Paid{% else %}Unpaid{% endif %}
+        </p>
+        <a class="btn btn-secondary" href="{% url 'gig-list' %}">Back</a>
+        <a class="btn btn-primary" href="{% url 'gig-update' object.pk %}">Edit</a>
+        <a class="btn btn-danger" href="{% url 'gig-delete' object.pk %}">Delete</a>
     </div>
 </div>
 {% endblock %}
