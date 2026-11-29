@@ -6,6 +6,25 @@
     <a class="btn btn-primary" href="{% url 'gig-create' %}">New Gig</a>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-success">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Total earned</h6>
+                <h3 class="card-title text-success">${{ total_paid|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h6 class="card-subtitle text-muted">Total unpaid</h6>
+                <h3 class="card-title text-warning">${{ total_unpaid|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% for gig in gigs %}
     <div class="card mb-2">
         <div class="card-body">

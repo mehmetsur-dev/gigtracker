@@ -3,6 +3,7 @@ from django.views.generic import ListView, DetailView
 from .models import Gig, Client
 from django.views.generic import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
+from django.db.models import Sum
 
 class GigListView(LoginRequiredMixin, ListView):
     model = Gig
@@ -11,6 +12,16 @@ class GigListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Gig.objects.filter(user=self.request.user).order_by('-date_created')
+
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        my_gigs = Gig.objects.filter(user=self.request.user)
+
+        context['total_paid'] = my_gigs.filter(is_paid = True).aggregate(Sum('price'))['price__sum'] or 0
+        context['total_unpaid'] = my_gigs.filter(is_paid = False).aggregate(Sum('price'))['price__sum'] or 0
+
+        return context
 
 
 class GigDetailView(LoginRequiredMixin, DetailView):
