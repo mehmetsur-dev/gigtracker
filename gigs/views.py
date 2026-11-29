@@ -13,8 +13,13 @@ class GigListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         queryset = Gig.objects.filter(user=self.request.user).order_by('-date_created')
         status = self.request.GET.get('status')
+        q = self.request.GET.get('q')
         if status:
             queryset = queryset.filter(status=status)
+
+        if q:
+            queryset = queryset.filter(title__icontains=q)
+
         return queryset
 
 
@@ -26,6 +31,7 @@ class GigListView(LoginRequiredMixin, ListView):
         context['total_unpaid'] = my_gigs.filter(is_paid = False).aggregate(Sum('price'))['price__sum'] or 0
         context['status_choices'] = Gig._meta.get_field('status').choices
         context['current_status'] = self.request.GET.get('status', '')
+        context['search'] = self.request.GET.get('q', '')
 
         return context
 
