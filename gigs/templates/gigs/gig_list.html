@@ -25,6 +25,15 @@
     </div>
 </div>
 
+<div class="mb-3">
+    <a class="btn btn-sm {% if not current_status %}btn-dark{% else %}btn-outline-dark{% endif %}"
+       href="{% url 'gig-list' %}">All</a>
+    {% for value, label in status_choices %}
+        <a class="btn btn-sm {% if current_status == value %}btn-dark{% else %}btn-outline-dark{% endif %}"
+           href="?status={{ value }}">{{ label }}</a>
+    {% endfor %}
+</div>
+
 {% for gig in gigs %}
     <div class="card mb-2">
         <div class="card-body">

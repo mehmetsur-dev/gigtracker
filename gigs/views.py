@@ -11,7 +11,11 @@ class GigListView(LoginRequiredMixin, ListView):
     context_object_name = 'gigs'
 
     def get_queryset(self):
-        return Gig.objects.filter(user=self.request.user).order_by('-date_created')
+        queryset = Gig.objects.filter(user=self.request.user).order_by('-date_created')
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(status=status)
+        return queryset
 
 
     def get_context_data(self, **kwargs):
@@ -20,6 +24,8 @@ class GigListView(LoginRequiredMixin, ListView):
 
         context['total_paid'] = my_gigs.filter(is_paid = True).aggregate(Sum('price'))['price__sum'] or 0
         context['total_unpaid'] = my_gigs.filter(is_paid = False).aggregate(Sum('price'))['price__sum'] or 0
+        context['status_choices'] = Gig._meta.get_field('status').choices
+        context['current_status'] = self.request.GET.get('status', '')
 
         return context
 
