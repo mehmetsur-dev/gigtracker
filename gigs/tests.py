@@ -3,6 +3,7 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 from .models import Client, Gig
+from decimal import Decimal
 
 
 class BaseTestCase(TestCase):
@@ -96,7 +97,7 @@ class CreateTests(BaseTestCase):
             'price': '50.00',
             'status': 'pending',
         })
-        self.assertEqual(response.status_code, 200)  # form re-shown with an error
+        self.assertEqual(response.status_code, 200) 
         self.assertFalse(Gig.objects.filter(title='Sneaky Gig').exists())
 
     def test_create_client_sets_logged_in_user(self):
@@ -125,3 +126,46 @@ class PaginationTests(BaseTestCase):
     def test_second_page_has_one_gig(self):
         response = self.client.get(reverse('gig-list') + '?page=2')
         self.assertEqual(len(response.context['page_obj']), 1)
+
+
+class SearchFilterTotalsTests(BaseTestCase):
+    def setUp(self):
+        super().setUp()
+        Gig.objects.create(
+            user=self.user_a, client=self.client_a, title='Logo Design',
+            price=50, status='delivered', is_paid=True,
+        )
+        Gig.objects.create(
+            user=self.user_a, client=self.client_a, title='Website Build',
+            price=300, status='in_progress', is_paid=False,
+        )
+        self.client.login(username='usera', password='testpass123')
+
+    def get_titles(self, url):
+        response = self.client.get(url)
+        return {gig.title for gig in response.context['gigs']}
+
+    def test_search_finds_matching_title(self):
+        titles = self.get_titles(reverse('gig-list') + '?q=logo')
+        self.assertEqual(titles, {'Logo Design'})
+
+    def test_search_is_case_insensitive(self):
+        titles = self.get_titles(reverse('gig-list') + '?q=LOGO')
+        self.assertEqual(titles, {'Logo Design'})
+
+    def test_status_filter(self):
+        titles = self.get_titles(reverse('gig-list') + '?status=delivered')
+        self.assertEqual(titles, {'Logo Design'})
+
+    def test_search_and_status_combined(self):
+        titles = self.get_titles(reverse('gig-list') + '?q=logo&status=pending')
+        self.assertEqual(titles, set())
+
+    def test_dashboard_totals(self):
+        response = self.client.get(reverse('gig-list'))
+        self.assertEqual(response.context['total_paid'], Decimal('50.00'))
+        self.assertEqual(response.context['total_unpaid'], Decimal('400.00'))
+
+    def test_totals_ignore_other_users_gigs(self):
+        response = self.client.get(reverse('gig-list'))
+        self.assertNotEqual(response.context['total_unpaid'], Decimal('600.00'))
