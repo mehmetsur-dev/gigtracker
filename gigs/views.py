@@ -9,6 +9,7 @@ class GigListView(LoginRequiredMixin, ListView):
     model = Gig
     template_name = 'gigs/gig_list.html'
     context_object_name = 'gigs'
+    paginate_by = 5
 
     def get_queryset(self):
         queryset = Gig.objects.filter(user=self.request.user).order_by('-date_created')
@@ -32,6 +33,8 @@ class GigListView(LoginRequiredMixin, ListView):
         context['status_choices'] = Gig._meta.get_field('status').choices
         context['current_status'] = self.request.GET.get('status', '')
         context['search'] = self.request.GET.get('q', '')
+        context['q'] = self.request.GET.get('q', '')
+        context['status'] = self.request.GET.get('status', '')
 
         return context
 
@@ -81,3 +84,14 @@ class GigDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Gig.objects.filter(user=self.request.user)
+
+
+class ClientCreateView(LoginRequiredMixin, CreateView):
+    model = Client
+    fields = ['name', 'email']
+    template_name = 'gigs/client_form.html'
+    success_url = reverse_lazy('gig-create')
+
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
