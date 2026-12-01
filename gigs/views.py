@@ -4,6 +4,7 @@ from .models import Gig, Client
 from django.views.generic import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.db.models import Sum
+from django import forms
 
 class GigListView(LoginRequiredMixin, ListView):
     model = Gig
@@ -51,6 +52,10 @@ class UserClientFormMixin:
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
         form.fields['client'].queryset = Client.objects.filter(user=self.request.user)
+        form.fields['deadline'].widget = forms.DateInput(
+            attrs={'type': 'date'},
+            format='%Y-%m-%d',
+        )
         return form
 
 
